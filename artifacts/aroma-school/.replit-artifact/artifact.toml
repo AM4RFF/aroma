@@ -1,0 +1,27 @@
+kind = "web"
+previewPath = "/"
+title = "Aroma School Website"
+version = "1.0.0"
+id = "artifacts/aroma-school"
+router = "path"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18966
+
+[services.development]
+run = "pnpm --filter @workspace/aroma-school run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/aroma-school", "run", "build" ]
+serve = "static"
+publicDir = "artifacts/aroma-school/dist/public"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18966"
+BASE_PATH = "/"
