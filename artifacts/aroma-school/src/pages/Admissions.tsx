@@ -1,16 +1,16 @@
 import React from 'react';
 import { useSubmitAdmission } from '@workspace/api-client-react';
+import { useQuery } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
-import { CheckCircle2, Loader2, FileText, Calendar, School, User } from 'lucide-react';
+import { CheckCircle2, Loader2, FileText, Calendar, School, User, XCircle } from 'lucide-react';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 
 const admissionSchema = z.object({
@@ -31,6 +31,15 @@ export default function Admissions() {
   const submitAdmission = useSubmitAdmission();
   const { toast } = useToast();
   const [isSubmitted, setIsSubmitted] = React.useState(false);
+
+  const { data: admissionsOpen, isLoading: settingLoading } = useQuery({
+    queryKey: ["settings", "admissions_open"],
+    queryFn: async () => {
+      const res = await fetch("/api/settings/admissions_open");
+      const json = await res.json();
+      return json.value !== "false";
+    },
+  });
 
   const form = useForm<AdmissionFormValues>({
     resolver: zodResolver(admissionSchema),
@@ -92,7 +101,23 @@ export default function Admissions() {
             <Card className="border-none shadow-xl bg-white relative overflow-hidden">
               <div className="absolute top-0 left-0 w-full h-2 bg-secondary"></div>
               
-              {isSubmitted ? (
+              {/* Admissions Closed State */}
+              {!settingLoading && admissionsOpen === false ? (
+                <CardContent className="p-12 text-center">
+                  <div className="h-24 w-24 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <XCircle className="h-12 w-12 text-red-500" />
+                  </div>
+                  <h2 className="text-3xl font-serif font-bold text-primary mb-4">Admissions Currently Closed</h2>
+                  <p className="text-muted-foreground text-lg mb-8 max-w-md mx-auto">
+                    We are not accepting new applications at this time. Please check back later or contact us for more information about the next admission cycle.
+                  </p>
+                  <a href="/contact">
+                    <Button className="bg-primary hover:bg-primary/90 text-white rounded-full px-8">
+                      Contact Us for Updates
+                    </Button>
+                  </a>
+                </CardContent>
+              ) : isSubmitted ? (
                 <CardContent className="p-12 text-center">
                   <div className="h-24 w-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
                     <CheckCircle2 className="h-12 w-12 text-green-600" />

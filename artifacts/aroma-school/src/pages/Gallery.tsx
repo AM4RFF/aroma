@@ -2,7 +2,7 @@ import React from 'react';
 import { useListGallery } from '@workspace/api-client-react';
 import { Loader2, Image as ImageIcon, X } from 'lucide-react';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import heroCampusImg from "@assets/generated_images/hero-campus.jpg";
+const heroCampusImg = "https://www.aromaschool.edu.np/wp-content/uploads/2021/06/design23-1-scaled.jpg";
 
 export default function Gallery() {
   const { data: images, isLoading } = useListGallery();

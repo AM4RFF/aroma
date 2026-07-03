@@ -5,7 +5,7 @@ import {
   useDeleteAdmission,
   getListAdmissionsQueryKey
 } from '@workspace/api-client-react';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -14,11 +14,50 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
-import { MoreHorizontal, Loader2, Filter, Eye, Trash2 } from 'lucide-react';
+import { MoreHorizontal, Loader2, Filter, Trash2, ToggleLeft, ToggleRight } from 'lucide-react';
+
+const ADMISSIONS_OPEN_KEY = "admissions_open";
+
+function useAdmissionsOpen() {
+  return useQuery({
+    queryKey: ["settings", ADMISSIONS_OPEN_KEY],
+    queryFn: async () => {
+      const res = await fetch(`/api/settings/${ADMISSIONS_OPEN_KEY}`, { credentials: "include" });
+      const json = await res.json();
+      return json.value === "true";
+    },
+  });
+}
+
+function useSetAdmissionsOpen() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+  return useMutation({
+    mutationFn: async (open: boolean) => {
+      const res = await fetch(`/api/settings/${ADMISSIONS_OPEN_KEY}`, {
+        method: "PUT",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ value: String(open) }),
+      });
+      if (!res.ok) throw new Error("Failed to update setting");
+      return res.json();
+    },
+    onSuccess: (_, open) => {
+      queryClient.invalidateQueries({ queryKey: ["settings", ADMISSIONS_OPEN_KEY] });
+      toast({ title: open ? "Admissions opened" : "Admissions closed", description: open ? "The public can now submit applications." : "Application form is now hidden from the public." });
+    },
+    onError: () => toast({ title: "Failed to update", variant: "destructive" }),
+  });
+}
 
 export default function AdminAdmissions() {
   const { data: admissions, isLoading } = useListAdmissions();
+  const { data: admissionsOpen, isLoading: settingLoading } = useAdmissionsOpen();
+  const setAdmissionsOpen = useSetAdmissionsOpen();
   const updateAdmission = useUpdateAdmission();
   const deleteAdmission = useDeleteAdmission();
   const queryClient = useQueryClient();
@@ -83,22 +122,60 @@ export default function AdminAdmissions() {
           <p className="text-muted-foreground mt-1">Review and manage student applications.</p>
         </div>
         
-        <div className="flex items-center gap-2">
-          <Filter className="h-4 w-4 text-muted-foreground" />
-          <Select value={statusFilter} onValueChange={setStatusFilter}>
-            <SelectTrigger className="w-[180px] bg-white">
-              <SelectValue placeholder="Filter by status" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="all">All Applications</SelectItem>
-              <SelectItem value="pending">Pending</SelectItem>
-              <SelectItem value="reviewed">Reviewed</SelectItem>
-              <SelectItem value="accepted">Accepted</SelectItem>
-              <SelectItem value="rejected">Rejected</SelectItem>
-            </SelectContent>
-          </Select>
+        <div className="flex items-center gap-4 flex-wrap">
+          {/* Admission On/Off Toggle */}
+          <Card className="border-none shadow-sm px-4 py-3 flex items-center gap-3 bg-white">
+            <div className="flex flex-col">
+              <span className="text-sm font-semibold text-primary leading-tight">Admissions Portal</span>
+              <span className={`text-xs font-medium ${admissionsOpen ? 'text-green-600' : 'text-red-500'}`}>
+                {settingLoading ? 'Loading…' : admissionsOpen ? '● Open to public' : '● Closed'}
+              </span>
+            </div>
+            <Switch
+              id="admissions-toggle"
+              checked={admissionsOpen ?? true}
+              disabled={settingLoading || setAdmissionsOpen.isPending}
+              onCheckedChange={(checked) => setAdmissionsOpen.mutate(checked)}
+              className="data-[state=checked]:bg-green-500"
+            />
+          </Card>
+
+          {/* Filter */}
+          <div className="flex items-center gap-2">
+            <Filter className="h-4 w-4 text-muted-foreground" />
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-[180px] bg-white">
+                <SelectValue placeholder="Filter by status" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">All Applications</SelectItem>
+                <SelectItem value="pending">Pending</SelectItem>
+                <SelectItem value="reviewed">Reviewed</SelectItem>
+                <SelectItem value="accepted">Accepted</SelectItem>
+                <SelectItem value="rejected">Rejected</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
         </div>
       </div>
+
+      {/* Status Banner */}
+      {!settingLoading && admissionsOpen === false && (
+        <div className="mb-6 flex items-center gap-3 px-5 py-4 rounded-xl bg-red-50 border border-red-200 text-red-700">
+          <ToggleLeft className="h-5 w-5 shrink-0" />
+          <p className="text-sm font-medium">
+            Admissions are currently <strong>closed</strong>. The public application form is hidden. Toggle the switch above to reopen.
+          </p>
+        </div>
+      )}
+      {!settingLoading && admissionsOpen === true && (
+        <div className="mb-6 flex items-center gap-3 px-5 py-4 rounded-xl bg-green-50 border border-green-200 text-green-700">
+          <ToggleRight className="h-5 w-5 shrink-0" />
+          <p className="text-sm font-medium">
+            Admissions are <strong>open</strong>. The public can submit applications.
+          </p>
+        </div>
+      )}
 
       <Card className="border-none shadow-md overflow-hidden">
         <div className="overflow-x-auto">
@@ -177,7 +254,7 @@ export default function AdminAdmissions() {
               <div className="flex items-center justify-between pb-4 border-b border-border">
                 <div>
                   <h3 className="text-xl font-bold">{selectedAdmission.studentName}</h3>
-                  <p className="text-muted-foreground">Applying for: Grade {selectedAdmission.grade}</p>
+                  <p className="text-muted-foreground">Applying for: {selectedAdmission.grade}</p>
                 </div>
                 <div className="flex flex-col items-end gap-2">
                   <StatusBadge status={selectedAdmission.status} />
@@ -192,7 +269,7 @@ export default function AdminAdmissions() {
                 </div>
                 <div>
                   <span className="text-muted-foreground font-medium block">Date of Birth</span>
-                  <span className="font-medium">{selectedAdmission.dateOfBirth ? new Date(selectedAdmission.dateOfBirth).toLocaleDateString() : 'Not provided'}</span>
+                  <span className="font-medium">{selectedAdmission.dateOfBirth || 'Not provided'}</span>
                 </div>
                 <div>
                   <span className="text-muted-foreground font-medium block">Email</span>

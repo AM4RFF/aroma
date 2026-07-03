@@ -7,6 +7,7 @@ import contactsRouter from "./contacts";
 import galleryRouter from "./gallery";
 import programsRouter from "./programs";
 import statsRouter from "./stats";
+import settingsRouter from "./settings";
 
 const router: IRouter = Router();
 
@@ -18,5 +19,6 @@ router.use(contactsRouter);
 router.use(galleryRouter);
 router.use(programsRouter);
 router.use(statsRouter);
+router.use(settingsRouter);
 
 export default router;

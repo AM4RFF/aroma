@@ -132,16 +132,28 @@ export default function Contact() {
                 </div>
               </div>
 
-              {/* Map Placeholder */}
-              <div className="w-full h-[300px] bg-muted rounded-xl overflow-hidden relative border border-border">
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-muted">
-                  <MapPin className="h-10 w-10 text-muted-foreground/50 mb-2" />
-                  <p className="text-muted-foreground font-medium">Interactive Map Placeholder</p>
-                  <p className="text-xs text-muted-foreground/80 text-center px-4 mt-2">
-                    (In production, embed Google Maps iframe here pointing to Kathmandu)
-                  </p>
-                </div>
+              {/* Google Maps Embed */}
+              <div className="w-full h-[320px] rounded-xl overflow-hidden border border-border shadow-md">
+                <iframe
+                  title="Aroma School Location"
+                  src="https://maps.google.com/maps?q=27.6756054,84.4318663&z=17&output=embed"
+                  width="100%"
+                  height="100%"
+                  style={{ border: 0 }}
+                  allowFullScreen
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                />
               </div>
+              <a
+                href="https://maps.app.goo.gl/HKnPCKXqzEoeD6ce6"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:text-primary/80 transition-colors"
+              >
+                <MapPin className="h-4 w-4" />
+                Open in Google Maps ↗
+              </a>
             </div>
 
             {/* Form */}

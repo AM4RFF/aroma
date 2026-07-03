@@ -3,8 +3,8 @@ import { Link } from 'wouter';
 import { ArrowRight, CheckCircle2, GraduationCap, Users, BookOpen, Trophy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import heroCampusImg from "@assets/generated_images/hero-campus.jpg";
-import aboutStudentsImg from "@assets/generated_images/about-students.jpg";
+const heroCampusImg = "https://www.aromaschool.edu.np/wp-content/uploads/layerslider/NNEEWW/image-000-1-scaled.jpg";
+const aboutStudentsImg = "https://www.aromaschool.edu.np/wp-content/uploads/2020/08/image-010-1024x631.jpg";
 
 export default function Home() {
   return (
